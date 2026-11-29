@@ -1,0 +1,31 @@
+# Local secrets
+config.local.json
+.env
+.env.*
+
+# Local data and generated runtime
+data/
+runtime/
+__pycache__/
+*.pyc
+*.pyo
+
+# Large local assets and tools (installed separately when needed)
+models/
+bin/
+platform-tools/
+
+# Local archives, screenshots, and debug output
+*.zip
+*.wav
+*.log
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

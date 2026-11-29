@@ -1,0 +1,18 @@
+{
+  "name": "随身 AI",
+  "short_name": "随身",
+  "description": "通过手机摄像头和语音与电脑端 AI 对话",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1112",
+  "theme_color": "#0b1112",
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

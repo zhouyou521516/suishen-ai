@@ -1,0 +1,29 @@
+随身 AI 第三方组件说明
+
+1. whisper.cpp
+   文件：bin/whisper/
+   用途：本地语音识别
+   项目：https://github.com/ggerganov/whisper.cpp
+   许可证：MIT
+
+2. Whisper small 中文模型
+   文件：models/ggml-small-q5_1.bin
+   用途：本地中文语音识别模型
+
+3. FFmpeg
+   文件：bin/ffmpeg.exe
+   来源：https://www.gyan.dev/ffmpeg/builds/
+   用途：音频格式转换与响度归一化
+   该构建启用 GPL，分发和使用时需遵守对应许可证。
+
+4. Android Platform-Tools
+   文件：platform-tools/
+   用途：ADB 手机连接和端口反向转发
+   来源：https://developer.android.com/tools/releases/platform-tools
+
+5. Lucide
+   文件：web/vendor/lucide.min.js
+   用途：网页图标
+   许可证：ISC，见 web/vendor/LUCIDE_LICENSE.txt
+
+Python 运行时没有随项目打包，使用新电脑已安装的 Python 3.11 或更高版本。

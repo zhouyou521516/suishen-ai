@@ -1,0 +1,56 @@
+{
+  "provider": {
+    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "apiKey": "",
+    "model": "glm-5.3-flash",
+    "visionModel": "glm-5.3-flash",
+    "extraHeaders": {},
+    "maxTokens": 1800,
+    "temperature": 0.35,
+    "timeoutSeconds": 120
+  },
+  "speech": {
+    "asrEngine": "auto",
+    "asrBackend": "auto",
+    "asrQuality": "balanced",
+    "asrPrompt": "中文语音识别。保留中文、英文和代码术语，不要擅自翻译。常见词：随身 AI、AI、Bun、Node.js、npm、pnpm、Python、API、ADB、HTTP、HTTPS、JSON、WebSocket、SQL、Docker、Git、GitHub、TypeScript、JavaScript、OpenAI、Whisper、FFmpeg、TTS、ASR、SDK、CLI。",
+    "asrHotwords": [
+      "随身 AI",
+      "Bun",
+      "Node.js",
+      "npm",
+      "pnpm",
+      "Python",
+      "API",
+      "ADB",
+      "JSON",
+      "WebSocket",
+      "GitHub",
+      "TypeScript",
+      "JavaScript",
+      "AI",
+      "OpenAI",
+      "Whisper",
+      "FFmpeg"
+    ],
+    "asrReplacements": {},
+    "asrModel": "",
+    "fasterWhisperModel": "",
+    "whisperRuntimeDir": "",
+    "whisperCli": "",
+    "whisperThreads": 0,
+    "recognizerCulture": "zh-CN",
+    "ttsEngine": "auto",
+    "ttsVoice": "Microsoft Yaoyao",
+    "ttsRate": 0,
+    "saveDebugAudio": false
+  },
+  "assistant": {
+    "maxHistory": 16,
+    "autoListen": true,
+    "voiceBargeIn": true,
+    "visionPolicy": "smart",
+    "maxImageBytes": 7340032
+  },
+  "apiTools": []
+}

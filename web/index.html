@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1112">
+  <meta name="description" content="随身 AI 实时视频语音助手">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/app-icon.svg">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <title>随身 AI</title>
+</head>
+<body>
+  <main id="app" class="app-shell" data-mode="vision" data-state="idle">
+    <section class="stage" aria-label="视频通话">
+      <video id="camera" class="camera-feed" autoplay muted playsinline></video>
+      <div class="stage-grid" aria-hidden="true"></div>
+      <div class="stage-shade" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M6 11.5V7.8C6 6.8 6.8 6 7.8 6h3.7M20.5 6h3.7c1 0 1.8.8 1.8 1.8v3.7M26 20.5v3.7c0 1-.8 1.8-1.8 1.8h-3.7M11.5 26H7.8c-1 0-1.8-.8-1.8-1.8v-3.7"/>
+              <circle cx="16" cy="16" r="4.2"/>
+              <path d="M16 9.2v2.1M16 20.7v2.1M9.2 16h2.1M20.7 16h2.1"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>随身 AI</strong>
+            <small>S1 · LIVE</small>
+          </span>
+        </div>
+        <div class="top-actions">
+          <span id="connectionBadge" class="connection-badge" data-online="false">
+            <span class="status-dot"></span>
+            <span id="connectionLabel">连接中</span>
+          </span>
+          <button id="settingsButton" class="icon-button icon-button-light" type="button" aria-label="设置" title="设置">
+            <i data-lucide="sliders-horizontal"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="mode-row">
+        <div class="mode-switch" role="tablist" aria-label="回答模式">
+          <button class="mode-button" data-mode="chat" type="button" role="tab" aria-selected="false">
+            <i data-lucide="message-circle"></i>
+            <span>聊天</span>
+          </button>
+          <button class="mode-button is-active" data-mode="vision" type="button" role="tab" aria-selected="true">
+            <i data-lucide="scan-eye"></i>
+            <span>看画面</span>
+          </button>
+          <button class="mode-button" data-mode="pro" type="button" role="tab" aria-selected="false">
+            <i data-lucide="badge-check"></i>
+            <span>专业</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="stageFallback" class="stage-fallback">
+        <div class="focus-reticle" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+          <div class="focus-core">
+            <i data-lucide="aperture"></i>
+          </div>
+        </div>
+        <div class="fallback-copy">
+          <p id="fallbackEyebrow">随身的眼睛</p>
+          <h1 id="fallbackTitle">看见，就能问</h1>
+          <p id="fallbackDescription">视频只在你提问时取一帧，不上传整段画面。</p>
+        </div>
+        <button id="startCallButton" class="start-call" type="button">
+          <i data-lucide="video"></i>
+          <span>开始视频通话</span>
+        </button>
+      </div>
+
+      <div class="call-hud">
+        <div class="status-row">
+          <span id="callStateLabel" class="call-state">待机</span>
+          <span class="hud-separator"></span>
+          <span id="callTimer" class="call-timer">00:00</span>
+        </div>
+        <div id="liveTranscript" class="live-transcript" aria-live="polite"></div>
+        <div id="answerPreview" class="answer-preview" aria-live="polite"></div>
+      </div>
+
+      <div id="voiceSignal" class="voice-signal" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <footer class="call-controls">
+        <button id="chatToggle" class="control-button" type="button" aria-label="打开对话记录" title="对话记录">
+          <i data-lucide="messages-square"></i>
+        </button>
+        <button id="soundToggle" class="control-button" type="button" aria-label="关闭声音" title="声音">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <button id="talkButton" class="talk-button" type="button" aria-label="开始说话" title="开始说话" disabled>
+          <i data-lucide="mic"></i>
+        </button>
+        <button id="cameraToggle" class="control-button" type="button" aria-label="关闭摄像头" title="摄像头" disabled>
+          <i data-lucide="video"></i>
+        </button>
+        <button id="switchCameraButton" class="control-button" type="button" aria-label="切换摄像头" title="切换前后摄像头" disabled>
+          <i data-lucide="switch-camera"></i>
+        </button>
+        <button id="hangupButton" class="control-button control-button-danger" type="button" aria-label="结束通话" title="结束通话" disabled>
+          <i data-lucide="phone-off"></i>
+        </button>
+      </footer>
+    </section>
+
+    <aside id="chatPanel" class="chat-panel" aria-label="对话记录" aria-hidden="true">
+      <header class="chat-header">
+        <div>
+          <p class="eyebrow">CONVERSATION</p>
+          <h2>对话</h2>
+        </div>
+        <div class="chat-header-actions">
+          <button id="newSessionButton" class="icon-button" type="button" aria-label="新对话" title="新对话">
+            <i data-lucide="square-pen"></i>
+          </button>
+          <button id="closeChatButton" class="icon-button" type="button" aria-label="关闭对话" title="关闭">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      </header>
+      <div id="messageList" class="message-list" aria-live="polite"></div>
+      <form id="textComposer" class="composer">
+        <textarea id="textInput" rows="1" maxlength="12000" placeholder="也可以直接输入…" aria-label="消息"></textarea>
+        <button class="send-button" type="submit" aria-label="发送" title="发送">
+          <i data-lucide="arrow-up"></i>
+        </button>
+      </form>
+    </aside>
+
+    <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+      <div class="modal-backdrop" data-close-settings></div>
+      <div class="settings-panel">
+        <header class="settings-header">
+          <div>
+            <p class="eyebrow">SYSTEM</p>
+            <h2 id="settingsTitle">连接设置</h2>
+          </div>
+          <button class="icon-button" type="button" aria-label="关闭设置" data-close-settings>
+            <i data-lucide="x"></i>
+          </button>
+        </header>
+
+        <form id="settingsForm" class="settings-form">
+          <p class="settings-intro field-wide">
+            首次使用只需填写 API Key。接口地址和模型已默认使用 opencode，通常不用改。
+          </p>
+          <label class="field field-wide">
+            <span>API Key</span>
+            <input id="apiKeyInput" name="apiKey" type="password" autocomplete="new-password" placeholder="留空保持当前密钥">
+          </label>
+          <details class="settings-advanced field-wide">
+            <summary>高级设置（接口、模型、语音）</summary>
+            <div class="settings-advanced-grid">
+              <label class="field field-wide">
+                <span>接口地址</span>
+                <input id="baseUrlInput" name="baseUrl" type="url" autocomplete="off" required>
+              </label>
+              <label class="field">
+                <span>文字模型</span>
+                <input id="modelInput" name="model" type="text" list="modelSuggestions" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>视觉模型</span>
+                <input id="visionModelInput" name="visionModel" type="text" list="modelSuggestions" autocomplete="off">
+              </label>
+              <label class="field field-wide">
+                <span>额外请求头 JSON</span>
+                <textarea id="extraHeadersInput" name="extraHeaders" rows="3" spellcheck="false" placeholder="留空保持现有请求头；输入 {} 可清除"></textarea>
+              </label>
+              <label class="field">
+                <span>朗读方式</span>
+                <select id="ttsEngineSelect" name="ttsEngine">
+                  <option value="auto">自动（优先手机系统音色）</option>
+                  <option value="browser">手机/浏览器系统语音</option>
+                  <option value="windows">电脑 Windows 语音</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>浏览器音色</span>
+                <select id="browserVoiceSelect" name="browserVoice">
+                  <option value="">自动选择最自然的中文音色</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>电脑音色（Windows）</span>
+                <input id="ttsVoiceInput" name="ttsVoice" type="text" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>语音识别</span>
+                <select id="asrEngineInput" name="asrEngine">
+                  <option value="auto">自动（Whisper 优先）</option>
+                  <option value="whisper">Whisper 本地模型</option>
+                  <option value="sapi">Windows 本地识别</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>识别后端</span>
+                <select id="asrBackendInput" name="asrBackend">
+                  <option value="auto">自动（常驻模型优先）</option>
+                  <option value="faster">faster-whisper（常驻、最快）</option>
+                  <option value="cli">whisper-cli（兼容）</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>识别质量</span>
+                <select id="asrQualityInput" name="asrQuality">
+                  <option value="fast">快速（最低延迟）</option>
+                  <option value="balanced">均衡（推荐）</option>
+                  <option value="accurate">精确（较慢）</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>语速</span>
+                <input id="ttsRateInput" name="ttsRate" type="number" min="-10" max="10" step="1">
+              </label>
+              <label class="field field-wide">
+                <span>画面策略</span>
+                <select id="visionPolicySelect" name="visionPolicy">
+                  <option value="smart">智能：只有提到“看/画面/这个”等才带图（推荐）</option>
+                  <option value="always">每次提问都带画面（更慢）</option>
+                  <option value="off">只发文字，不带画面（最快）</option>
+                </select>
+              </label>
+              <label class="check-field field-wide">
+                <input id="voiceBargeInInput" name="voiceBargeIn" type="checkbox">
+                <span>回答时检测到我说话就自动打断（外放误触发时请关闭）</span>
+              </label>
+              <label class="check-field field-wide">
+                <input id="autoListenInput" name="autoListen" type="checkbox">
+                <span>回答结束后继续听</span>
+              </label>
+              <label class="check-field field-wide">
+                <input id="saveDebugAudioInput" name="saveDebugAudio" type="checkbox">
+                <span>保存调试录音到 data\debug\audio（仅本机）</span>
+              </label>
+            </div>
+          </details>
+
+          <datalist id="modelSuggestions">
+            <option value="deepseek-v4.1-flash"></option>
+            <option value="glm-5.3-flash"></option>
+            <option value="kimi-k3"></option>
+            <option value="qwen3.8-max"></option>
+            <option value="gemini-4-argon"></option>
+            <option value="gpt-6-luna"></option>
+          </datalist>
+
+          <div class="settings-status field-wide">
+            <span id="settingsStatus">正在读取设置…</span>
+            <button id="testModelButton" class="secondary-button" type="button">
+              <i data-lucide="plug-zap"></i>
+              <span>测试模型</span>
+            </button>
+          </div>
+
+          <div class="settings-actions field-wide">
+            <button id="resetSessionButton" class="text-button" type="button">
+              <i data-lucide="rotate-ccw"></i>
+              <span>清空当前对话</span>
+            </button>
+            <button class="primary-button" type="submit">
+              <i data-lucide="check"></i>
+              <span>保存设置</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="/vendor/lucide.min.js"></script>
+  <script src="/app.js?v=10"></script>
+</body>
+</html>
